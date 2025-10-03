@@ -1,0 +1,54 @@
+conclusiones.txt — Hallazgos y conclusiones
+==========================================
+
+Objetivo
+--------
+Validar que el servicio de login de FakeStore API soporte 20 TPS con tiempos ≤ 1.5 s y error < 3%.
+Endpoint evaluado: POST https://fakestoreapi.com/auth/login.
+Parámetros de entrada provistos en users.csv.
+
+Escenario ejecutado
+-------------------
+- Usuarios (threads): 60
+- Ramp-up: 10 s
+- Duración: 120 s (Loop infinito + tiempo de vida configurado)
+- Ritmo: 20 TPS (Constant Throughput Timer = 1200 muestras/min, All active threads)
+- Cabeceras: Content-Type = application/json
+- Recolección: results\results.jtl + dashboard HTML
+
+Resultados (resumen del dashboard)
+----------------------------------
+- Muestras totales: 2,419
+- Throughput promedio: 20.05 transacciones/seg
+- Errores: 0.00 %
+- Tiempos de respuesta (ms):
+  * Promedio: 581
+  * Mediana (p50): 575
+  * p90: 619
+  * p95: 642
+  * p99: 690
+  * Máximo: 865
+
+Validación de criterios
+-----------------------
+1) 20 TPS sostenidos: CUMPLIDO (20.05 req/s).
+2) Tiempo ≤ 1.5 s: CUMPLIDO (p95 = 642 ms; p99 = 690 ms; máx = 865 ms).
+3) Error < 3%: CUMPLIDO (0.00%).
+
+Observaciones
+-------------
+- Respuestas mayoritariamente HTTP 201 con JSON que incluye un token.
+- Headers de Cloudflare (p. ej., CF-RAY) esperables para este servicio público.
+- Latencias estables, sin colas ni picos relevantes.
+
+Conclusión
+----------
+El servicio soporta 20 TPS en el escenario definido, con tiempos de respuesta cómodamente por debajo
+de 1.5 s y sin errores. El objetivo del ejercicio está cumplido.
+
+Recomendaciones
+---------------
+- Repetir la prueba periódicamente para detectar regresiones.
+- Incluir aserción de contenido (presencia de `token`) además de código 20x.
+- Explorar cargas mayores (30–40 TPS) y/o pruebas de resistencia (>15 min).
+- Registrar versiones de Java/JMeter para trazabilidad.
